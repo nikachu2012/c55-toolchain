@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        rust: [stable]
+        include:
+          - os: ubuntu-latest
+            rust: "1.74"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install ${{ matrix.rust }} --profile minimal
+      - run: rustup default ${{ matrix.rust }}
+      - run: cargo build --release
+      - run: cargo test --release
+      - uses: actions/upload-artifact@v4
+        if: matrix.rust == 'stable'
+        with:
+          name: c55-toolchain-${{ matrix.os }}
+          path: |
+            target/release/c55-*
+            !target/release/*.d
+            !target/release/*.pdb
+            LICENSE
+
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release
+      - run: python3 tests/fuzz/run.py 0 500 s
+      - run: python3 tests/fuzz/loop.py 0 500

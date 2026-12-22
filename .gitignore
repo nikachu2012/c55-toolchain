@@ -1,0 +1,6 @@
+/target
+*.obj
+*.out
+*.lib
+__pycache__/
+/examples/**/build/

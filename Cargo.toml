@@ -1,0 +1,19 @@
+[package]
+name = "c55-toolchain"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Open-source cross-platform build toolchain for the TI TMS320C55x DSP family"
+license = "MIT"
+
+[lib]
+name = "c55"
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 2
+
+[profile.dev]
+opt-level = 1

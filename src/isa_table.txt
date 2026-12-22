@@ -1,0 +1,418 @@
+# TMS320C55x instruction encodings.
+#
+#   bit pattern | syntax [; alternate syntax ...]
+#
+# Pattern: 0/1 fixed, x reserved (assembled as 0, ignored when decoding), E parallel-enable bit,
+# any other letter names a field (bits collected MSB first).
+# Syntax:  <kind:F> operand stored in field F; <kind:FG> stores the same value into F and G.
+#          {F=text} optional text controlled by one-bit field F.
+# MDP05/MDP67 are data page registers of early CPU revisions; they are not in the current manual
+# but the vendor's run-time library still loads them.
+# The first syntax of an entry is the one the disassembler prints.
+0000000E xccccccc kkkkkkkk | RPTCC <u:k>, <cond:c>
+0000001E xcccccccxxxxxxxx | RETCC <cond:c>
+0000010E xccccccc LLLLLLLL | BCC <rel:L>, <cond:c>
+0000011E LLLLLLLL LLLLLLLL | B <rel:L>
+0000100E LLLLLLLL LLLLLLLL | CALL <rel:L>
+0000110E kkkkkkkk kkkkkkkk | RPT <u:k>
+0000111E llllllll llllllll | RPTB <urel:l>
+0001000E ddss0000 xxwwwwww | AND <ac:s> << <s:w>, <ac:d> ; AND <ac:sd> << <s:w>
+0001000E ddss0001 xxwwwwww | OR <ac:s> << <s:w>, <ac:d> ; OR <ac:sd> << <s:w>
+0001000E ddss0010 xxwwwwww | XOR <ac:s> << <s:w>, <ac:d> ; XOR <ac:sd> << <s:w>
+0001000E ddss0011 xxwwwwww | ADD <ac:s> << <s:w>, <ac:d>
+0001000E ddss0100 xxwwwwww | SUB <ac:s> << <s:w>, <ac:d>
+0001000E ddss0101 xxwwwwww | SFTS <ac:s>, <s:w>, <ac:d> ; SFTS <ac:sd>, <s:w>
+0001000E ddss0110 xxwwwwww | SFTSC <ac:s>, <s:w>, <ac:d> ; SFTSC <ac:sd>, <s:w>
+0001000E ddss0111 xxwwwwww | SFTL <ac:s>, <s:w>, <ac:d> ; SFTL <ac:sd>, <s:w>
+0001000E xxss1000 xxttxxxx | EXP <ac:s>, <t:t>
+0001000E ddss1001 xxttxxxx | MANT <ac:s>, <ac:d> :: NEXP <ac:s>, <t:t>
+0001000E xxss1010 aattxxxz | BCNT <ac:s>, <ac:a>, <tc:z>, <t:t>
+0001000E ddss1100 aaeexxxx | MAXDIFF <ac:s>, <ac:a>, <ac:d>, <ac:e>
+0001000E ddss1101 aaeexxxr | DMAXDIFF <ac:s>, <ac:a>, <ac:d>, <ac:e>, <trn:r>
+0001000E ddss1110 aaeexxxx | MINDIFF <ac:s>, <ac:a>, <ac:d>, <ac:e>
+0001000E ddss1111 aaeexxxr | DMINDIFF <ac:s>, <ac:a>, <ac:d>, <ac:e>, <trn:r>
+0001001E sssscc00 ddddxuxt | CMP{u=U} <r:s> <relop:c> <r:d>, <tc:t> ; CMP{u=U} <r:d> <xrelop:c> <r:s>, <tc:t>
+0001001E sssscc01 dddd0uyt | CMPAND{u=U} <r:s> <relop:c> <r:d>, <tc:y>, <tc:t> ; CMPAND{u=U} <r:d> <xrelop:c> <r:s>, <tc:y>, <tc:t>
+0001001E sssscc01 dddd1uyt | CMPAND{u=U} <r:s> <relop:c> <r:d>, !<tc:y>, <tc:t> ; CMPAND{u=U} <r:d> <xrelop:c> <r:s>, !<tc:y>, <tc:t>
+0001001E sssscc10 dddd0uyt | CMPOR{u=U} <r:s> <relop:c> <r:d>, <tc:y>, <tc:t> ; CMPOR{u=U} <r:d> <xrelop:c> <r:s>, <tc:y>, <tc:t>
+0001001E sssscc10 dddd1uyt | CMPOR{u=U} <r:s> <relop:c> <r:d>, !<tc:y>, <tc:t> ; CMPOR{u=U} <r:d> <xrelop:c> <r:s>, !<tc:y>, <tc:t>
+0001001E ssssxx11 dddd0xoi | ROL <cbit:o>, <r:s>, <cbit:i>, <r:d>
+0001001E ssssxx11 dddd1xoi | ROR <cbit:i>, <r:s>, <cbit:o>, <r:d>
+0001010E ssssxxxX ddddp000 | AADD <ta:s>, <ta:d>
+0001010E ssssxxxX ddddp001 | AMOV <ta:s>, <ta:d>
+0001010E ssssxxxX ddddp010 | ASUB <ta:s>, <ta:d>
+0001010E kkkkkkkk ddddp100 | AADD <u:k>, <ta:d>
+0001010E kkkkkkkk ddddp101 | AMOV <u:k>, <ta:d>
+0001010E kkkkkkkk ddddp110 | ASUB <u:k>, <ta:d>
+0001011E xxxxxkkk kkkk0000 | MOV <u:k>, DPH
+0001011E xxxxxkkk kkkk0001 | MOV <u:k>, MDP05
+0001011E xxxxxkkk kkkk0010 | MOV <u:k>, MDP67
+0001011E xxxkkkkk kkkk0011 | MOV <u:k>, PDP
+0001011E kkkkkkkk kkkk0100 | MOV <u:k>, BK03
+0001011E kkkkkkkk kkkk0101 | MOV <u:k>, BK47
+0001011E kkkkkkkk kkkk0110 | MOV <u:k>, BKC
+0001011E kkkkkkkk kkkk1000 | MOV <u:k>, CSR
+0001011E kkkkkkkk kkkk1001 | MOV <u:k>, BRC0
+0001011E kkkkkkkk kkkk1010 | MOV <u:k>, BRC1
+0001100E kkkkkkkk ddddssss | AND <u:k>, <r:s>, <r:d> ; AND <u:k>, <r:sd>
+0001101E kkkkkkkk ddddssss | OR <u:k>, <r:s>, <r:d> ; OR <u:k>, <r:sd>
+0001110E kkkkkkkk ddddssss | XOR <u:k>, <r:s>, <r:d> ; XOR <u:k>, <r:sd>
+0001111E kkkkkkkk ssddxx0R | MPYK{R=R} <s:k>, <ac:s>, <ac:d> ; MPYK{R=R} <s:k>, <ac:sd>
+0001111E kkkkkkkk ssddtt1R | MACK{R=R} <t:t>, <s:k>, <ac:s>, <ac:d> ; MACK{R=R} <t:t>, <s:k>, <ac:sd>
+0010000E | NOP
+0010001E ssssdddd | MOV <r:s>, <r:d>
+0010010E ssssdddd | ADD <r:s>, <r:d> ; ADD <r:sd>
+0010011E ssssdddd | SUB <r:s>, <r:d> ; SUB <r:sd>
+0010100E ssssdddd | AND <r:s>, <r:d>
+0010101E ssssdddd | OR <r:s>, <r:d>
+0010110E ssssdddd | XOR <r:s>, <r:d>
+0010111E ssssdddd | MAX <r:s>, <r:d> ; MAX <r:sd>
+0011000E ssssdddd | MIN <r:s>, <r:d> ; MIN <r:sd>
+0011001E ssssdddd | ABS <r:s>, <r:d> ; ABS <r:sd>
+0011010E ssssdddd | NEG <r:s>, <r:d> ; NEG <r:sd>
+0011011E ssssdddd | NOT <r:s>, <r:d> ; NOT <r:sd>
+0011100E ssssdddd | PSH <r:s>, <r:d>
+0011101E ssssdddd | POP <r:s>, <r:d>
+0011110E kkkkdddd | MOV <u:k>, <r:d>
+0011111E kkkkdddd | MOV <neg:k>, <r:d>
+0100000E kkkkdddd | ADD <u:k>, <r:d> ; ADD <u:k>, <r:d>, <r:d>
+0100001E kkkkdddd | SUB <u:k>, <r:d> ; SUB <u:k>, <r:d>, <r:d>
+0100010E 00ssdddd | MOV HI(<ac:s>), <r:d>
+0100010E 01x0dddd | SFTS <r:d>, <lit:-1> ; SFTS <r:d>, <lit:-1>, <r:d>
+0100010E 01x1dddd | SFTS <r:d>, <lit:1> ; SFTS <r:d>, <lit:1>, <r:d>
+0100010E 1000dddd | MOV SP, <r:d>
+0100010E 1001dddd | MOV SSP, <r:d>
+0100010E 1010dddd | MOV CDP, <r:d>
+0100010E 1100dddd | MOV BRC0, <r:d>
+0100010E 1101dddd | MOV BRC1, <r:d>
+0100010E 1110dddd | MOV RPTC, <r:d>
+0100011E kkkk0000 | BCLR <stb0:k>
+0100011E kkkk0001 | BSET <stb0:k>
+0100011E kkkk0010 | BCLR <stb1:k>
+0100011E kkkk0011 | BSET <stb1:k>
+0100011E kkkk0100 | BCLR <stb2:k>
+0100011E kkkk0101 | BSET <stb2:k>
+0100011E kkkk0110 | BCLR <stb3:k>
+0100011E kkkk0111 | BSET <stb3:k>
+0100100E xxxxx000 | RPT CSR
+0100100E ssssx001 | RPTADD CSR, <r:s>
+0100100E kkkkx010 | RPTADD CSR, <u:k>
+0100100E kkkkx011 | RPTSUB CSR, <u:k>
+0100100E xxxxx100 | RET
+0100100E xxxxx101 | RETI
+0100101E 0LLLLLLL | B <rel:L>
+0100101E 1lllllll | RPTBLOCAL <urel:l>
+0100110E kkkkkkkk | RPT <u:k>
+0100111E kkkkkkkk | AADD <s:k>, SP
+0101000E ddddx000 | SFTL <r:d>, <lit:1> ; SFTL <r:d>, <lit:1>, <r:d>
+0101000E ddddx001 | SFTL <r:d>, <lit:-1> ; SFTL <r:d>, <lit:-1>, <r:d>
+0101000E ddddx010 | POP <r:d>
+0101000E xxddx011 | POP dbl(<ac:d>)
+0101000E ssssx110 | PSH <r:s>
+0101000E xxssx111 | PSH dbl(<ac:s>)
+0101000E dddd0100 | POPBOTH <xr:d>
+0101000E ssss0101 | PSHBOTH <xr:s>
+0101001E ssss00dd | MOV <r:s>, HI(<ac:d>)
+0101001E ssss1000 | MOV <r:s>, SP
+0101001E ssss1001 | MOV <r:s>, SSP
+0101001E ssss1010 | MOV <r:s>, CDP
+0101001E ssss1100 | MOV <r:s>, CSR
+0101001E ssss1101 | MOV <r:s>, BRC1
+0101001E ssss1110 | MOV <r:s>, BRC0
+0101010E ddss000R | ADD{R=R}V <ac:s>, <ac:d> ; ADD{R=R}V <ac:sd>
+0101010E ddss001R | SQA{R=R} <ac:s>, <ac:d> ; SQA{R=R} <ac:sd>
+0101010E ddss010R | SQS{R=R} <ac:s>, <ac:d> ; SQS{R=R} <ac:sd>
+0101010E ddss011R | MPY{R=R} <ac:s>, <ac:d> ; MPY{R=R} <ac:sd>
+0101010E ddss100R | SQR{R=R} <ac:s>, <ac:d> ; SQR{R=R} <ac:sd>
+0101010E ddss1011 | ROUND <ac:s>, <ac:d> ; ROUND <ac:sd>
+0101010E ddss101x | ROUND <ac:s>, <ac:d> ; ROUND <ac:sd>
+0101010E ddss110R | SAT{R=R} <ac:s>, <ac:d> ; SAT{R=R} <ac:sd>
+0101011E ddsstt0R | MAC{R=R} <ac:s>, <t:t>, <ac:d> ; MAC{R=R} <ac:s>, <t:t>, <ac:d>, <ac:d>
+0101011E ddsstt1R | MAS{R=R} <t:t>, <ac:s>, <ac:d> ; MAS{R=R} <t:t>, <ac:sd>
+0101100E ddsstt0R | MPY{R=R} <t:t>, <ac:s>, <ac:d> ; MPY{R=R} <t:t>, <ac:sd>
+0101100E ddsstt1R | MAC{R=R} <ac:d>, <t:t>, <ac:s>, <ac:d>
+0101101E ddsstt00 | ADD <ac:s> << <t:t>, <ac:d>
+0101101E ddsstt01 | SUB <ac:s> << <t:t>, <ac:d>
+0101101E ddxxxx1z | SFTCC <ac:d>, <tc:z>
+0101110E ddsstt00 | SFTL <ac:s>, <t:t>, <ac:d> ; SFTL <ac:sd>, <t:t>
+0101110E ddsstt01 | SFTS <ac:s>, <t:t>, <ac:d> ; SFTS <ac:sd>, <t:t>
+0101110E ddsstt10 | SFTSC <ac:s>, <t:t>, <ac:d> ; SFTSC <ac:sd>, <t:t>
+0101111E 00000000 | SWAP AC0, AC2 ; SWAP AC2, AC0
+0101111E 00000001 | SWAP AC1, AC3 ; SWAP AC3, AC1
+0101111E 00000100 | SWAP T0, T2 ; SWAP T2, T0
+0101111E 00000101 | SWAP T1, T3 ; SWAP T3, T1
+0101111E 00001000 | SWAP AR0, AR2 ; SWAP AR2, AR0
+0101111E 00001001 | SWAP AR1, AR3 ; SWAP AR3, AR1
+0101111E 00001100 | SWAP AR4, T0 ; SWAP T0, AR4
+0101111E 00001101 | SWAP AR5, T1 ; SWAP T1, AR5
+0101111E 00001110 | SWAP AR6, T2 ; SWAP T2, AR6
+0101111E 00001111 | SWAP AR7, T3 ; SWAP T3, AR7
+0101111E 00010000 | SWAPP AC0, AC2 ; SWAPP AC2, AC0
+0101111E 00010100 | SWAPP T0, T2 ; SWAPP T2, T0
+0101111E 00011000 | SWAPP AR0, AR2 ; SWAPP AR2, AR0
+0101111E 00011100 | SWAPP AR4, T0 ; SWAPP T0, AR4
+0101111E 00011110 | SWAPP AR6, T2 ; SWAPP T2, AR6
+0101111E 00101100 | SWAP4 AR4, T0 ; SWAP4 T0, AR4
+0101111E 00111000 | SWAP AR0, AR1 ; SWAP AR1, AR0
+0101111E 10000000 | NOP_16
+01100lll lccccccc | BCC <urel:l>, <cond:c>
+01101000 xccccccc PPPPPPPP PPPPPPPP PPPPPPPP | BCC <pa:P>, <cond:c>
+01101001 xccccccc PPPPPPPP PPPPPPPP PPPPPPPP | CALLCC <pa:P>, <cond:c>
+01101010 PPPPPPPP PPPPPPPP PPPPPPPP | B <pa:P>
+01101100 PPPPPPPP PPPPPPPP PPPPPPPP | CALL <pa:P>
+01101101 xccccccc LLLLLLLL LLLLLLLL | BCC <rel:L>, <cond:c>
+01101110 xccccccc LLLLLLLL LLLLLLLL | CALLCC <rel:L>, <cond:c>
+01101111 ssssccxu kkkkkkkk LLLLLLLL | BCC{u=U} <rel:L>, <r:s> <relop:c> <su:k>
+01110000 kkkkkkkk kkkkkkkk ssddwwww | ADD <s:k> << <u:w>, <ac:s>, <ac:d> ; ADD <s:k> << <u:w>, <ac:sd>
+01110001 kkkkkkkk kkkkkkkk ssddwwww | SUB <s:k> << <u:w>, <ac:s>, <ac:d> ; SUB <s:k> << <u:w>, <ac:sd>
+01110010 kkkkkkkk kkkkkkkk ssddwwww | AND <u:k> << <u:w>, <ac:s>, <ac:d> ; AND <u:k> << <u:w>, <ac:sd>
+01110011 kkkkkkkk kkkkkkkk ssddwwww | OR <u:k> << <u:w>, <ac:s>, <ac:d> ; OR <u:k> << <u:w>, <ac:sd>
+01110100 kkkkkkkk kkkkkkkk ssddwwww | XOR <u:k> << <u:w>, <ac:s>, <ac:d> ; XOR <u:k> << <u:w>, <ac:sd>
+01110101 kkkkkkkk kkkkkkkk xxddwwww | MOV <s:k> << <u:w>, <ac:d>
+01110110 kkkkkkkk kkkkkkkk dddd00ss | BFXTR <u:k>, <ac:s>, <r:d>
+01110110 kkkkkkkk kkkkkkkk dddd01ss | BFXPA <u:k>, <ac:s>, <r:d>
+01110110 kkkkkkkk kkkkkkkk dddd10xx | MOV <su:k>, <r:d>
+01110111 kkkkkkkk kkkkkkkk ddddxxxx | AMOV <su:k>, <ta:d>
+01111000 kkkkkkkk kkkkkkkk xxx0000x | MOV <su:k>, DP
+01111000 kkkkkkkk kkkkkkkk xxx0001x | MOV <su:k>, SSP
+01111000 kkkkkkkk kkkkkkkk xxx0010x | MOV <su:k>, CDP
+01111000 kkkkkkkk kkkkkkkk xxx0011x | MOV <su:k>, BSA01
+01111000 kkkkkkkk kkkkkkkk xxx0100x | MOV <su:k>, BSA23
+01111000 kkkkkkkk kkkkkkkk xxx0101x | MOV <su:k>, BSA45
+01111000 kkkkkkkk kkkkkkkk xxx0110x | MOV <su:k>, BSA67
+01111000 kkkkkkkk kkkkkkkk xxx0111x | MOV <su:k>, BSAC
+01111000 kkkkkkkk kkkkkkkk xxx1000x | MOV <su:k>, SP
+01111001 kkkkkkkk kkkkkkkk ssddxx0R | MPYK{R=R} <s:k>, <ac:s>, <ac:d> ; MPYK{R=R} <s:k>, <ac:sd>
+01111001 kkkkkkkk kkkkkkkk ssddtt1R | MACK{R=R} <t:t>, <s:k>, <ac:s>, <ac:d> ; MACK{R=R} <t:t>, <s:k>, <ac:sd>
+01111010 kkkkkkkk kkkkkkkk ssdd000x | ADD <s:k> << <lit:16>, <ac:s>, <ac:d> ; ADD <s:k> << <lit:16>, <ac:sd>
+01111010 kkkkkkkk kkkkkkkk ssdd001x | SUB <s:k> << <lit:16>, <ac:s>, <ac:d> ; SUB <s:k> << <lit:16>, <ac:sd>
+01111010 kkkkkkkk kkkkkkkk ssdd010x | AND <u:k> << <lit:16>, <ac:s>, <ac:d> ; AND <u:k> << <lit:16>, <ac:sd>
+01111010 kkkkkkkk kkkkkkkk ssdd011x | OR <u:k> << <lit:16>, <ac:s>, <ac:d> ; OR <u:k> << <lit:16>, <ac:sd>
+01111010 kkkkkkkk kkkkkkkk ssdd100x | XOR <u:k> << <lit:16>, <ac:s>, <ac:d> ; XOR <u:k> << <lit:16>, <ac:sd>
+01111010 kkkkkkkk kkkkkkkk xxdd101x | MOV <su:k> << <lit:16>, <ac:d>
+01111010 xxxxxxxx xxxxxxxx xxxx110x | IDLE
+01111011 kkkkkkkk kkkkkkkk ddddssss | ADD <su:k>, <r:s>, <r:d> ; ADD <su:k>, <r:sd>
+01111100 kkkkkkkk kkkkkkkk ddddssss | SUB <su:k>, <r:s>, <r:d> ; SUB <su:k>, <r:sd>
+01111101 kkkkkkkk kkkkkkkk ddddssss | AND <u:k>, <r:s>, <r:d> ; AND <u:k>, <r:sd>
+01111110 kkkkkkkk kkkkkkkk ddddssss | OR <u:k>, <r:s>, <r:d> ; OR <u:k>, <r:sd>
+01111111 kkkkkkkk kkkkkkkk ddddssss | XOR <u:k>, <r:s>, <r:d> ; XOR <u:k>, <r:sd>
+10000000 XXXXXXYY YYYY00xx | MOV dbl(<x:X>), dbl(<x:Y>)
+10000000 XXXXXXYY YYYY01xx | MOV <x:X>, <x:Y>
+10000000 XXXXXXYY YYYY10ss | MOV <ac:s>, <x:X>, <x:Y>
+10000001 XXXXXXYY YYYY00dd | ADD <x:X>, <x:Y>, <ac:d>
+10000001 XXXXXXYY YYYY01dd | SUB <x:X>, <x:Y>, <ac:d>
+10000001 XXXXXXYY YYYY10dd | MOV <x:X>, <x:Y>, <ac:d>
+10000010 XXXXXXYY YYYY00mm uvddeegR | MPY{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> :: MPY{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000010 XXXXXXYY YYYY01mm uvddeegR | MAC{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> :: MPY{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000010 XXXXXXYY YYYY10mm uvddeegR | MAS{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> :: MPY{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000010 XXXXXXYY YYYY11mm xvxxeegR | AMAR <x:X> :: MPY{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000011 XXXXXXYY YYYY00mm uvddeegR | MAC{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> :: MAC{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000011 XXXXXXYY YYYY01mm uvddeegR | MAS{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> :: MAC{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000011 XXXXXXYY YYYY10mm uvddeegR | MAC{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> >> <lit:16> :: MAC{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000011 XXXXXXYY YYYY11mm xvxxeegR | AMAR <x:X> :: MAC{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000100 XXXXXXYY YYYY00mm uvddeegR | MAS{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> :: MAC{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e> >> <lit:16>
+10000100 XXXXXXYY YYYY01mm xvxxeegR | AMAR <x:X> :: MAC{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e> >> <lit:16>
+10000100 XXXXXXYY YYYY10mm uvddeegR | MPY{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> :: MAC{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e> >> <lit:16>
+10000100 XXXXXXYY YYYY11mm uvddeegR | MAC{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> >> <lit:16> :: MAC{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e> >> <lit:16>
+10000101 XXXXXXYY YYYY00mm xvxxeegR | AMAR <x:X> :: MAS{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000101 XXXXXXYY YYYY01mm uvddeegR | MAS{R=R}{g=40} {u=uns(}<x:X>{u=)}, {u=uns(}<c:m>{u=)}, <ac:d> :: MAS{R=R}{g=40} {v=uns(}<x:Y>{v=)}, {v=uns(}<c:m>{v=)}, <ac:e>
+10000101 XXXXXXYY YYYY10mm xxxxxxxx | AMAR <x:X>, <x:Y>, <c:m>
+10000101 XXXXXXYY YYYY11mm ddx0eexx | FIRSADD <x:X>, <x:Y>, <c:m>, <ac:d>, <ac:e>
+10000101 XXXXXXYY YYYY11mm ddx1eexx | FIRSSUB <x:X>, <x:Y>, <c:m>, <ac:d>, <ac:e>
+10000110 XXXXXXYY YYYYxxdd 000guvUR | MPYM{R=R}{g=40} {U=T3 =} {u=uns(}<x:X>{u=)}, {v=uns(}<x:Y>{v=)}, <ac:d>
+10000110 XXXXXXYY YYYYssdd 001guvUR | MACM{R=R}{g=40} {U=T3 =} {u=uns(}<x:X>{u=)}, {v=uns(}<x:Y>{v=)}, <ac:s>, <ac:d> ; MACM{R=R}{g=40} {U=T3 =} {u=uns(}<x:X>{u=)}, {v=uns(}<x:Y>{v=)}, <ac:sd>
+10000110 XXXXXXYY YYYYssdd 010guvUR | MACM{R=R}{g=40} {U=T3 =} {u=uns(}<x:X>{u=)}, {v=uns(}<x:Y>{v=)}, <ac:s> >> <lit:16>, <ac:d> ; MACM{R=R}{g=40} {U=T3 =} {u=uns(}<x:X>{u=)}, {v=uns(}<x:Y>{v=)}, <ac:sd> >> <lit:16>
+10000110 XXXXXXYY YYYYssdd 011guvUR | MASM{R=R}{g=40} {U=T3 =} {u=uns(}<x:X>{u=)}, {v=uns(}<x:Y>{v=)}, <ac:s>, <ac:d> ; MASM{R=R}{g=40} {U=T3 =} {u=uns(}<x:X>{u=)}, {v=uns(}<x:Y>{v=)}, <ac:sd>
+10000110 XXXXXXYY YYYYddee 100xttUR | MASM{R=R} {U=T3 =} <x:X>, <t:t>, <ac:d> :: MOV <x:Y> << <lit:16>, <ac:e>
+10000110 XXXXXXYY YYYYddee 101xttUR | MACM{R=R} {U=T3 =} <x:X>, <t:t>, <ac:d> :: MOV <x:Y> << <lit:16>, <ac:e>
+10000110 XXXXXXYY YYYYddee 110xxxx1 | LMS <x:X>, <x:Y>, <ac:d>, <ac:e>
+10000110 XXXXXXYY YYYYddee 110xxxxx | LMS <x:X>, <x:Y>, <ac:d>, <ac:e>
+10000110 XXXXXXYY YYYYddee 1110xxxx | SQDST <x:X>, <x:Y>, <ac:d>, <ac:e>
+10000110 XXXXXXYY YYYYddee 1111xxxx | ABDST <x:X>, <x:Y>, <ac:d>, <ac:e>
+10000111 XXXXXXYY YYYYssdd 000xttUR | MPYM{R=R} {U=T3 =} <x:X>, <t:t>, <ac:d> :: MOV HI(<ac:s> << T2), <x:Y>
+10000111 XXXXXXYY YYYYssdd 001xttUR | MACM{R=R} {U=T3 =} <x:X>, <t:t>, <ac:d> :: MOV HI(<ac:s> << T2), <x:Y>
+10000111 XXXXXXYY YYYYssdd 010xttUR | MASM{R=R} {U=T3 =} <x:X>, <t:t>, <ac:d> :: MOV HI(<ac:s> << T2), <x:Y>
+10000111 XXXXXXYY YYYYssdd 100xxxxx | ADD <x:X> << <lit:16>, <ac:s>, <ac:d> :: MOV HI(<ac:d> << T2), <x:Y>
+10000111 XXXXXXYY YYYYssdd 101xxxxx | SUB <x:X> << <lit:16>, <ac:s>, <ac:d> :: MOV HI(<ac:d> << T2), <x:Y>
+10000111 XXXXXXYY YYYYssdd 110xxxxx | MOV <x:X> << <lit:16>, <ac:d> :: MOV HI(<ac:s> << T2), <x:Y>
+10010000 ssssdddd | MOV <xr:s>, <xr:d>
+10010001 xxxxxxss | B <ac:s>
+10010010 xxxxxxss | CALL <ac:s>
+10010100 xxxxxxxx | RESET
+10010101 0xxkkkkk | INTR <u:k>
+10010101 1xxkkkkk | TRAP <u:k>
+10010110 0ccccccc | XCC <cond:c>
+10010110 1ccccccc | XCCPART <cond:c>
+10011110 0ccccccc | XCC <cond:c>
+10011110 1ccccccc | XCCPART <cond:c>
+10011111 0ccccccc | XCC <cond:c>
+10011111 1ccccccc | XCCPART <cond:c>
+1010dddd AAAAAAAA | MOV <m:A>, <r:d>
+101100dd AAAAAAAA | MOV <m:A> << <lit:16>, <ac:d>
+10110100 AAAAAAAA | AMAR <m:A>
+10110101 AAAAAAAA | PSH <m:A>
+10110110 AAAAAAAA | DELAY <m:A>
+10110111 AAAAAAAA | PSH dbl(<m:A>)
+10111000 AAAAAAAA | POP dbl(<m:A>)
+10111011 AAAAAAAA | POP <m:A>
+101111ss AAAAAAAA | MOV HI(<ac:s>), <m:A>
+1100ssss AAAAAAAA | MOV <r:s>, <m:A>
+11010000 AAAAAAAA URddxxmm | MACM{R=R}Z {U=T3 =} <m:A>, <c:m>, <ac:d>
+11010001 AAAAAAAA URdd00mm | MPYM{R=R} {U=T3 =} <m:A>, <c:m>, <ac:d>
+11010001 AAAAAAAA URdd01mm | MACM{R=R} {U=T3 =} <m:A>, <c:m>, <ac:d>
+11010001 AAAAAAAA URdd10mm | MASM{R=R} {U=T3 =} <m:A>, <c:m>, <ac:d>
+11010010 AAAAAAAA URdd00ss | MACM{R=R} {U=T3 =} <m:A>, <ac:s>, <ac:d> ; MACM{R=R} {U=T3 =} <m:A>, <ac:sd>
+11010010 AAAAAAAA URdd01ss | MASM{R=R} {U=T3 =} <m:A>, <ac:s>, <ac:d> ; MASM{R=R} {U=T3 =} <m:A>, <ac:sd>
+11010010 AAAAAAAA URdd10ss | SQAM{R=R} {U=T3 =} <m:A>, <ac:s>, <ac:d> ; SQAM{R=R} {U=T3 =} <m:A>, <ac:sd>
+11010010 AAAAAAAA URdd11ss | SQSM{R=R} {U=T3 =} <m:A>, <ac:s>, <ac:d> ; SQSM{R=R} {U=T3 =} <m:A>, <ac:sd>
+11010011 AAAAAAAA URdd00ss | MPYM{R=R} {U=T3 =} <m:A>, <ac:s>, <ac:d> ; MPYM{R=R} {U=T3 =} <m:A>, <ac:sd>
+11010011 AAAAAAAA URdd10xx | SQRM{R=R} {U=T3 =} <m:A>, <ac:d>
+11010011 AAAAAAAA URddu1tt | MPYM{R=R}{u=U} {U=T3 =} <m:A>, <t:t>, <ac:d>
+11010100 AAAAAAAA URddttss | MACM{R=R} {U=T3 =} <m:A>, <t:t>, <ac:s>, <ac:d> ; MACM{R=R} {U=T3 =} <m:A>, <t:t>, <ac:sd>
+11010101 AAAAAAAA URddttss | MASM{R=R} {U=T3 =} <m:A>, <t:t>, <ac:s>, <ac:d> ; MASM{R=R} {U=T3 =} <m:A>, <t:t>, <ac:sd>
+11010110 AAAAAAAA ddddssss | ADD <m:A>, <r:s>, <r:d> ; ADD <m:A>, <r:sd>
+11010111 AAAAAAAA ddddssss | SUB <m:A>, <r:s>, <r:d> ; SUB <m:A>, <r:sd>
+11011000 AAAAAAAA ddddssss | SUB <r:s>, <m:A>, <r:d>
+11011001 AAAAAAAA ddddssss | AND <m:A>, <r:s>, <r:d> ; AND <m:A>, <r:sd>
+11011010 AAAAAAAA ddddssss | OR <m:A>, <r:s>, <r:d> ; OR <m:A>, <r:sd>
+11011011 AAAAAAAA ddddssss | XOR <m:A>, <r:s>, <r:d> ; XOR <m:A>, <r:sd>
+11011100 AAAAAAAA kkkkxx00 | BTST <u:k>, <m:A>, TC1
+11011100 AAAAAAAA kkkkxx01 | BTST <u:k>, <m:A>, TC2
+11011100 AAAAAAAA 0000xx10 | MOV <m:A>, DP
+11011100 AAAAAAAA 0001xx10 | MOV <m:A>, CDP
+11011100 AAAAAAAA 0010xx10 | MOV <m:A>, BSA01
+11011100 AAAAAAAA 0011xx10 | MOV <m:A>, BSA23
+11011100 AAAAAAAA 0100xx10 | MOV <m:A>, BSA45
+11011100 AAAAAAAA 0101xx10 | MOV <m:A>, BSA67
+11011100 AAAAAAAA 0110xx10 | MOV <m:A>, BSAC
+11011100 AAAAAAAA 0111xx10 | MOV <m:A>, SP
+11011100 AAAAAAAA 1000xx10 | MOV <m:A>, SSP
+11011100 AAAAAAAA 1001xx10 | MOV <m:A>, BK03
+11011100 AAAAAAAA 1010xx10 | MOV <m:A>, BK47
+11011100 AAAAAAAA 1011xx10 | MOV <m:A>, BKC
+11011100 AAAAAAAA 1100xx10 | MOV <m:A>, DPH
+11011100 AAAAAAAA 1101xx10 | MOV <m:A>, MDP05
+11011100 AAAAAAAA 1110xx10 | MOV <m:A>, MDP67
+11011100 AAAAAAAA 1111xx10 | MOV <m:A>, PDP
+11011100 AAAAAAAA x000xx11 | MOV <m:A>, CSR
+11011100 AAAAAAAA x001xx11 | MOV <m:A>, BRC0
+11011100 AAAAAAAA x010xx11 | MOV <m:A>, BRC1
+11011100 AAAAAAAA x011xx11 | MOV <m:A>, TRN0
+11011100 AAAAAAAA x100xx11 | MOV <m:A>, TRN1
+11011101 AAAAAAAA ssddtt00 | ADD <m:A> << <t:t>, <ac:s>, <ac:d> ; ADD <m:A> << <t:t>, <ac:sd>
+11011101 AAAAAAAA ssddtt01 | SUB <m:A> << <t:t>, <ac:s>, <ac:d> ; SUB <m:A> << <t:t>, <ac:sd>
+11011101 AAAAAAAA ssddtt10 | ADDSUB2CC <m:A>, <ac:s>, <t:t>, TC1, TC2, <ac:d>
+11011101 AAAAAAAA xRddtt11 | MOV {R=rnd(}<m:A> << <t:t>{R=)}, <ac:d>
+11011110 AAAAAAAA ssdd0000 | ADDSUBCC <m:A>, <ac:s>, TC1, <ac:d>
+11011110 AAAAAAAA ssdd0001 | ADDSUBCC <m:A>, <ac:s>, TC2, <ac:d>
+11011110 AAAAAAAA ssdd0010 | ADDSUBCC <m:A>, <ac:s>, TC1, TC2, <ac:d>
+11011110 AAAAAAAA ssdd0011 | SUBC <m:A>, <ac:s>, <ac:d> ; SUBC <m:A>, <ac:sd>
+11011110 AAAAAAAA ssdd0100 | ADD <m:A> << <lit:16>, <ac:s>, <ac:d> ; ADD <m:A> << <lit:16>, <ac:sd>
+11011110 AAAAAAAA ssdd0101 | SUB <m:A> << <lit:16>, <ac:s>, <ac:d> ; SUB <m:A> << <lit:16>, <ac:sd>
+11011110 AAAAAAAA ssdd0110 | SUB <ac:s>, <m:A> << <lit:16>, <ac:d>
+11011110 AAAAAAAA ttdd1000 | ADDSUB <t:t>, <m:A>, <ac:d>
+11011110 AAAAAAAA ttdd1001 | SUBADD <t:t>, <m:A>, <ac:d>
+11011111 AAAAAAAA dddd000u | MOV {u=uns(}high_byte(<m:A>){u=)}, <r:d>
+11011111 AAAAAAAA dddd001u | MOV {u=uns(}low_byte(<m:A>){u=)}, <r:d>
+11011111 AAAAAAAA xxdd010u | MOV {u=uns(}<m:A>{u=)}, <ac:d>
+11011111 AAAAAAAA ssdd100u | ADD {u=uns(}<m:A>{u=)}, CARRY, <ac:s>, <ac:d> ; ADD {u=uns(}<m:A>{u=)}, CARRY, <ac:sd>
+11011111 AAAAAAAA ssdd101u | SUB {u=uns(}<m:A>{u=)}, BORROW, <ac:s>, <ac:d> ; SUB {u=uns(}<m:A>{u=)}, BORROW, <ac:sd>
+11011111 AAAAAAAA ssdd110u | ADD {u=uns(}<m:A>{u=)}, <ac:s>, <ac:d> ; ADD {u=uns(}<m:A>{u=)}, <ac:sd>
+11011111 AAAAAAAA ssdd111u | SUB {u=uns(}<m:A>{u=)}, <ac:s>, <ac:d> ; SUB {u=uns(}<m:A>{u=)}, <ac:sd>
+11100000 AAAAAAAA ssssxxxt | BTST <r:s>, <m:A>, <tc:t>
+11100001 AAAAAAAA ddwwwwww | MOV low_byte(<m:A>) << <s:w>, <ac:d>
+11100010 AAAAAAAA ddwwwwww | MOV high_byte(<m:A>) << <s:w>, <ac:d>
+11100011 AAAAAAAA kkkk000x | BTSTSET <u:k>, <m:A>, TC1
+11100011 AAAAAAAA kkkk001x | BTSTSET <u:k>, <m:A>, TC2
+11100011 AAAAAAAA kkkk010x | BTSTCLR <u:k>, <m:A>, TC1
+11100011 AAAAAAAA kkkk011x | BTSTCLR <u:k>, <m:A>, TC2
+11100011 AAAAAAAA kkkk100x | BTSTNOT <u:k>, <m:A>, TC1
+11100011 AAAAAAAA kkkk101x | BTSTNOT <u:k>, <m:A>, TC2
+11100011 AAAAAAAA ssss1100 | BSET <r:s>, <m:A>
+11100011 AAAAAAAA ssss1101 | BCLR <r:s>, <m:A>
+11100011 AAAAAAAA ssss111x | BNOT <r:s>, <m:A>
+11100100 AAAAAAAA ssssx0xx | PSH <r:s>, <m:A>
+11100100 AAAAAAAA ddddx1xx | POP <r:d>, <m:A>
+11100101 AAAAAAAA ssss01x0 | MOV <r:s>, high_byte(<m:A>)
+11100101 AAAAAAAA ssss01x1 | MOV <r:s>, low_byte(<m:A>)
+11100101 AAAAAAAA 000010xx | MOV DP, <m:A>
+11100101 AAAAAAAA 000110xx | MOV CDP, <m:A>
+11100101 AAAAAAAA 001010xx | MOV BSA01, <m:A>
+11100101 AAAAAAAA 001110xx | MOV BSA23, <m:A>
+11100101 AAAAAAAA 010010xx | MOV BSA45, <m:A>
+11100101 AAAAAAAA 010110xx | MOV BSA67, <m:A>
+11100101 AAAAAAAA 011010xx | MOV BSAC, <m:A>
+11100101 AAAAAAAA 011110xx | MOV SP, <m:A>
+11100101 AAAAAAAA 100010xx | MOV SSP, <m:A>
+11100101 AAAAAAAA 100110xx | MOV BK03, <m:A>
+11100101 AAAAAAAA 101010xx | MOV BK47, <m:A>
+11100101 AAAAAAAA 101110xx | MOV BKC, <m:A>
+11100101 AAAAAAAA 110010xx | MOV DPH, <m:A>
+11100101 AAAAAAAA 110110xx | MOV MDP05, <m:A>
+11100101 AAAAAAAA 111010xx | MOV MDP67, <m:A>
+11100101 AAAAAAAA 111110xx | MOV PDP, <m:A>
+11100101 AAAAAAAA x00011xx | MOV CSR, <m:A>
+11100101 AAAAAAAA x00111xx | MOV BRC0, <m:A>
+11100101 AAAAAAAA x01011xx | MOV BRC1, <m:A>
+11100101 AAAAAAAA x01111xx | MOV TRN0, <m:A>
+11100101 AAAAAAAA x10011xx | MOV TRN1, <m:A>
+11100110 AAAAAAAA kkkkkkkk | MOV <s:k>, <m:A>
+11100111 AAAAAAAA sstt00xx | MOV <ac:s> << <t:t>, <m:A>
+11100111 AAAAAAAA sstt10xR | MOV {R=rnd(}HI(<ac:s> << <t:t>){R=)}, <m:A>
+11100111 AAAAAAAA sstt11uR | MOV {u=uns(}{R=rnd(}HI(saturate(<ac:s> << <t:t>)){R=)}{u=)}, <m:A>
+11101000 AAAAAAAA ssxxx0xR | MOV {R=rnd(}HI(<ac:s>){R=)}, <m:A>
+11101000 AAAAAAAA ssxxx1uR | MOV {u=uns(}{R=rnd(}HI(saturate(<ac:s>)){R=)}{u=)}, <m:A>
+11101001 AAAAAAAA sswwwwww | MOV <ac:s> << <s:w>, <m:A>
+11101010 AAAAAAAA sswwwwww | MOV HI(<ac:s> << <s:w>), <m:A>
+11101011 AAAAAAAA xxxx0100 | MOV RETA, dbl(<m:A>)
+11101011 AAAAAAAA xxss10x0 | MOV <ac:s>, dbl(<m:A>)
+11101011 AAAAAAAA xxss10u1 | MOV {u=uns(}saturate(<ac:s>){u=)}, dbl(<m:A>)
+11101011 AAAAAAAA ssss1100 | MOV pair(<r:s>), dbl(<m:A>)
+11101011 AAAAAAAA xxss1101 | MOV <ac:s> >> <lit:1>, dual(<m:A>)
+11101011 AAAAAAAA xxss1110 | MOV pair(HI(<ac:s>)), dbl(<m:A>)
+11101011 AAAAAAAA xxss1111 | MOV pair(LO(<ac:s>)), dbl(<m:A>)
+11101011 AAAAAAAA ssss0101 | MOV <xr:s>, dbl(<m:A>)
+11101100 AAAAAAAA ssss000x | BSET <b:A>, <r:s>
+11101100 AAAAAAAA ssss001x | BCLR <b:A>, <r:s>
+11101100 AAAAAAAA ssss010x | BTSTP <b:A>, <r:s>
+11101100 AAAAAAAA ssss011x | BNOT <b:A>, <r:s>
+11101100 AAAAAAAA ssss100t | BTST <b:A>, <r:s>, <tc:t>
+11101100 AAAAAAAA dddd1110 | AMAR <m:A>, <xr:d> ; AMOV <k23:A>, <xr:d>
+11101101 AAAAAAAA ssdd000x | ADD dbl(<m:A>), <ac:s>, <ac:d> ; ADD dbl(<m:A>), <ac:sd>
+11101101 AAAAAAAA ssdd001x | SUB dbl(<m:A>), <ac:s>, <ac:d> ; SUB dbl(<m:A>), <ac:sd>
+11101101 AAAAAAAA ssdd010x | SUB <ac:s>, dbl(<m:A>), <ac:d>
+11101101 AAAAAAAA xxxx011x | MOV dbl(<m:A>), RETA
+11101101 AAAAAAAA xxdd100g | MOV{g=40} dbl(<m:A>), <ac:d>
+11101101 AAAAAAAA xxdd101x | MOV dbl(<m:A>), pair(HI(<ac:d>))
+11101101 AAAAAAAA xxdd110x | MOV dbl(<m:A>), pair(LO(<ac:d>))
+11101101 AAAAAAAA dddd1110 | MOV dbl(<m:A>), pair(<r:d>)
+11101101 AAAAAAAA dddd1111 | MOV dbl(<m:A>), <xr:d>
+11101110 AAAAAAAA ssdd000x | ADD dual(<m:A>), <ac:s>, <ac:d> ; ADD dual(<m:A>), <ac:sd>
+11101110 AAAAAAAA ssdd001x | SUB dual(<m:A>), <ac:s>, <ac:d> ; SUB dual(<m:A>), <ac:sd>
+11101110 AAAAAAAA ssdd010x | SUB <ac:s>, dual(<m:A>), <ac:d>
+11101110 AAAAAAAA ttdd011x | SUB dual(<m:A>), <t:t>, <ac:d>
+11101110 AAAAAAAA ttdd100x | ADD dual(<m:A>), <t:t>, <ac:d>
+11101110 AAAAAAAA ttdd101x | SUB <t:t>, dual(<m:A>), <ac:d>
+11101110 AAAAAAAA ttdd110x | ADDSUB <t:t>, dual(<m:A>), <ac:d>
+11101110 AAAAAAAA ttdd111x | SUBADD <t:t>, dual(<m:A>), <ac:d>
+11101111 AAAAAAAA xxxx00mm | MOV <c:m>, <m:A>
+11101111 AAAAAAAA xxxx01mm | MOV <m:A>, <c:m>
+11101111 AAAAAAAA xxxx10mm | MOV <c:m>, dbl(<m:A>)
+11101111 AAAAAAAA xxxx11mm | MOV dbl(<m:A>), <c:m>
+11110000 AAAAAAAA kkkkkkkk kkkkkkkk | CMP <m:A> == <su:k>, TC1
+11110001 AAAAAAAA kkkkkkkk kkkkkkkk | CMP <m:A> == <su:k>, TC2
+11110010 AAAAAAAA kkkkkkkk kkkkkkkk | BAND <m:A>, <u:k>, TC1
+11110011 AAAAAAAA kkkkkkkk kkkkkkkk | BAND <m:A>, <u:k>, TC2
+11110100 AAAAAAAA kkkkkkkk kkkkkkkk | AND <u:k>, <m:A>
+11110101 AAAAAAAA kkkkkkkk kkkkkkkk | OR <u:k>, <m:A>
+11110110 AAAAAAAA kkkkkkkk kkkkkkkk | XOR <u:k>, <m:A>
+11110111 AAAAAAAA kkkkkkkk kkkkkkkk | ADD <su:k>, <m:A> ; SUB <nsu:k>, <m:A>
+11111000 AAAAAAAA kkkkkkkk xxddx0UR | MPYMK{R=R} {U=T3 =} <m:A>, <s:k>, <ac:d>
+11111000 AAAAAAAA kkkkkkkk ssddx1UR | MACMK{R=R} {U=T3 =} <m:A>, <s:k>, <ac:s>, <ac:d> ; MACMK{R=R} {U=T3 =} <m:A>, <s:k>, <ac:sd>
+11111001 AAAAAAAA uxwwwwww ssdd00xx | ADD {u=uns(}<m:A>{u=)} << <s:w>, <ac:s>, <ac:d> ; ADD {u=uns(}<m:A>{u=)} << <s:w>, <ac:sd>
+11111001 AAAAAAAA uxwwwwww ssdd01xx | SUB {u=uns(}<m:A>{u=)} << <s:w>, <ac:s>, <ac:d> ; SUB {u=uns(}<m:A>{u=)} << <s:w>, <ac:sd>
+11111001 AAAAAAAA uxwwwwww xxdd10xx | MOV {u=uns(}<m:A>{u=)} << <s:w>, <ac:d>
+11111010 AAAAAAAA xxwwwwww ssxxx0xR | MOV {R=rnd(}HI(<ac:s> << <s:w>){R=)}, <m:A>
+11111010 AAAAAAAA uxwwwwww ssxxx1xR | MOV {u=uns(}{R=rnd(}HI(saturate(<ac:s> << <s:w>)){R=)}{u=)}, <m:A>
+11111011 AAAAAAAA kkkkkkkk kkkkkkkk | MOV <su:k>, <m:A>
+11111100 AAAAAAAA LLLLLLLL LLLLLLLL | BCC <rel:L>, <m:A> != <lit:0>
