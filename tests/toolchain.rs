@@ -94,6 +94,26 @@ fn wide_products() {
 }
 
 #[test]
+fn small_structures_by_value() {
+    // f1 has one other word in its frame, f2 two: the parameter must lie at an even address in both
+    let d = Dir::new("small_structures_by_value");
+    d.file(
+        "a.c",
+        "#include <stdio.h>
+        typedef struct { int i, q; } pair;
+        __attribute__((noinline)) static void touch(int *p) { *p += 1; }
+        __attribute__((noinline)) static int f1(pair v) { int a = 0; touch(&a); touch(&v.q); return v.i * 100 + v.q * 10 + a; }
+        __attribute__((noinline)) static int f2(pair v) { int a = 0, b = 0; touch(&a); touch(&b); touch(&v.q); return v.i * 100 + v.q * 10 + a + b; }
+        int main(void) { pair p; p.i = 3; p.q = 4; printf(\"%d %d\\n\", f1(p), f2(p)); return 0; }
+",
+    );
+    for o in LEVELS {
+        d.run(CC, &[o, "a.c", "-o", "a.out"]);
+        assert_eq!(d.run(SIM, &["a.out"]), "351 352\n", "{o}");
+    }
+}
+
+#[test]
 fn interrupts() {
     let d = Dir::new("interrupts");
     for o in LEVELS {

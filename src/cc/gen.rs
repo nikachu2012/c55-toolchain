@@ -136,7 +136,9 @@ pub fn lower(f: &Function) -> Result<(Func, Vec<(String, Vec<u16>)>), Error> {
     g.block();
     for l in &f.locals {
         let x = if l.mem {
-            Loc::Slot(g.slot(l.ty.size(), l.ty.align()))
+            // a two-word structure parameter is stored with one 32-bit write (below), which needs an even address
+            let two = l.ty.is_struct() && l.ty.size() == 2;
+            Loc::Slot(g.slot(l.ty.size(), l.ty.align().max(if two { 2 } else { 1 })))
         } else {
             let c = class(&l.ty);
             Loc::Reg(g.v(c))
