@@ -1679,7 +1679,7 @@ impl Linker {
     }
 
     fn output(&mut self, live: &HashSet<(usize, usize)>) -> Res<Linked> {
-        let mut ob = Object { flags: 0x1233, ..Default::default() };
+        let mut ob = Object { flags: 0x1000 | coff::F_LARGE | coff::F_EXEC | coff::F_RELFLG, ..Default::default() };
         for o in &self.outs {
             let has = o.flags & coff::STYP_BSS == 0;
             let data = if has {
@@ -1790,12 +1790,19 @@ impl Linker {
             }
             m.push('\n');
         }
-        m += "\nGLOBAL SYMBOLS: SORTED BY Symbol Address\n\n(bytes)   (words)       name\n--------  --------      ----\n";
         let mut v: Vec<&Symbol> = ob.symbols.iter().filter(|y| y.class == coff::C_EXT).collect();
-        v.sort_by_key(|y| (y.value, &y.name));
-        for y in &v {
-            let data = y.sect > 0 && !ob.sections[y.sect as usize - 1].is_text();
-            m += &if data { format!("          {:08x}      {}\n", y.value / 2, y.name) } else { format!("{:08x}                {}\n", y.value, y.name) };
+        for by_name in [true, false] {
+            if by_name {
+                v.sort_by_key(|y| &y.name);
+            } else {
+                v.sort_by_key(|y| (y.value, &y.name));
+            }
+            let order = if by_name { "ALPHABETICALLY BY Name" } else { "BY Symbol Address" };
+            m += &format!("\nGLOBAL SYMBOLS: SORTED {order}\n\n(bytes)   (words)       name\n--------  --------      ----\n");
+            for y in &v {
+                let data = y.sect > 0 && !ob.sections[y.sect as usize - 1].is_text();
+                m += &if data { format!("          {:08x}      {}\n", y.value / 2, y.name) } else { format!("{:08x}                {}\n", y.value, y.name) };
+            }
         }
         m += &format!("\n[{} symbols]\n", v.len());
         m

@@ -9,6 +9,8 @@ pub const TARGET_C55: u16 = 0x9c;
 
 pub const F_RELFLG: u16 = 0x0001;
 pub const F_EXEC: u16 = 0x0002;
+/// What the TI tools write for the large memory model (0x2c0 is small, 0x230 huge); their linker does not mix them.
+pub const F_LARGE: u16 = 0x02e0;
 
 pub const STYP_NOLOAD: u32 = 0x02;
 pub const STYP_COPY: u32 = 0x10;

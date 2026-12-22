@@ -1369,7 +1369,7 @@ impl Asm {
             syms.index.insert(n.clone(), syms.list.len() as u32);
             syms.list.push(Symbol { name: n.clone(), value, sect, ty: 4, class: if global { coff::C_EXT } else { coff::C_LABEL }, aux: vec![] });
         }
-        let mut out = Object { flags: 0x230, ..Default::default() };
+        let mut out = Object { flags: crate::coff::F_LARGE, ..Default::default() };
         let mut lst: HashMap<usize, Vec<(usize, u32, Vec<u8>)>> = HashMap::new();
         for si in 0..nsect {
             let mut data: Vec<u8> = vec![];

@@ -114,6 +114,60 @@ fn small_structures_by_value() {
 }
 
 #[test]
+fn small_inline_functions() {
+    // code placed function by function (overlays) relies on small `inline` accessors leaving no call behind
+    let d = Dir::new("small_inline_functions");
+    d.file(
+        "a.c",
+        "#define GL(a) (*(volatile unsigned long *)(a))
+        static inline unsigned long at(void) { return GL(0x2bb8) & 0x7FFFFFuL; }
+        static inline unsigned long get(unsigned long a) { return GL(a) & 0x7FFFFFuL; }
+        static inline int *ptr(void) { return (int *)at(); }
+        int f(void) { return at() == 0; }
+        int g(void) { return at() != 5; }
+        int i(void) { return ptr()[3]; }
+        int j(void) { return ptr()[4]; }
+        int h(unsigned long a) { return get(a) == 0 || get(a + 2) == 7; }
+        ",
+    );
+    for o in ["-O2", "-O3"] {
+        d.run(CC, &[o, "-S", "a.c", "-o", "a.asm"]);
+        let t = std::fs::read_to_string(d.0.join("a.asm")).unwrap();
+        assert!(!t.contains("CALL") && !t.contains("_at:") && !t.contains("_get:") && !t.contains("_ptr:"), "{o}\n{t}");
+    }
+}
+
+#[test]
+fn ti_header_and_map() {
+    let d = Dir::new("ti_header_and_map");
+    d.file("a.c", "int zeta = 1; int alpha(void) { return zeta; } int main(void) { return alpha() - 1; }");
+    d.run(CC, &["-c", "a.c", "-o", "a.obj"]);
+    d.run(CC, &["a.obj", "-m", "a.map", "-o", "a.out"]);
+    let flags = |n: &str| {
+        let b = std::fs::read(d.0.join(n)).unwrap();
+        u16::from_le_bytes([b[18], b[19]])
+    };
+    // the values the TI tools write for the large memory model
+    assert_eq!((flags("a.obj"), flags("a.out")), (0x02e0, 0x12e3));
+    let m = std::fs::read_to_string(d.0.join("a.map")).unwrap();
+    let (_, rest) = m.split_once("GLOBAL SYMBOLS: SORTED ALPHABETICALLY BY Name").unwrap();
+    let (names, addrs) = rest.split_once("GLOBAL SYMBOLS: SORTED BY Symbol Address").unwrap();
+    let list = |t: &str| -> Vec<(String, String)> {
+        t.lines()
+            .map(|l| l.split_whitespace().map(String::from).collect::<Vec<_>>())
+            .filter(|w| w.len() == 2 && u32::from_str_radix(&w[0], 16).is_ok())
+            .map(|w| (w[1].clone(), w[0].clone()))
+            .collect()
+    };
+    let (n, mut a) = (list(names), list(addrs));
+    assert!(n.iter().any(|x| x.0 == "_alpha") && n.windows(2).all(|w| w[0].0 <= w[1].0));
+    a.sort();
+    let mut s = n.clone();
+    s.sort();
+    assert_eq!(s, a);
+}
+
+#[test]
 fn interrupts() {
     let d = Dir::new("interrupts");
     for o in LEVELS {

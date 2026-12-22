@@ -9,8 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 const CALL: usize = 6;
 /// A static function with a single call is always worth expanding, unless it is larger than this.
 const ONCE: usize = 400;
-/// More for a function declared `inline`.
-const HINT: usize = 8;
+/// More for a function declared `inline`: enough for a small accessor (load a long, mask it).
+const HINT: usize = 24;
 /// The same with -O3, and what a static function called in a loop gets then.
 const FAST: usize = 64;
 const FAST_LOOP: usize = 32;
