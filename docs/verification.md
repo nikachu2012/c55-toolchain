@@ -21,7 +21,12 @@
 | macOS（Apple Silicon）、Rust 1.97 | 全テスト合格 |
 | Linux（aarch64）、Rust 1.74 | 全テスト合格 |
 | Windows 用（x86_64-pc-windows-gnu）、Rust 1.74、Wine 上 | 全テスト合格 |
-| 本物の Windows、x86_64 の Linux と macOS | 未実行（`.github/workflows/ci.yml` を用意しましたが、まだ動かしていません） |
+| Windows Server 2025（x86_64、MSVC）、Rust 1.100、GitHub Actions | 全テスト合格 |
+| Ubuntu 26.04（x86_64）、Rust 1.74 と 1.100、GitHub Actions | 全テスト合格。乱数プログラム 500 本と乱数ループ 500 本も一致 |
+| macOS 26（Apple Silicon）、Rust 1.100、GitHub Actions | 全テスト合格 |
+| x86_64 の macOS | 未実行 |
+
+GitHub Actions の結果は 2026 年 12 月 22 日（UTC）のものです。設定は `.github/workflows/ci.yml` にあります。
 
 ### 開発中に行った検証
 
