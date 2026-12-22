@@ -11,6 +11,7 @@ const NM: &str = env!("CARGO_BIN_EXE_c55-nm");
 const SIM: &str = env!("CARGO_BIN_EXE_c55-sim");
 const SIZE: &str = env!("CARGO_BIN_EXE_c55-size");
 const OBJDUMP: &str = env!("CARGO_BIN_EXE_c55-objdump");
+const DIS: &str = env!("CARGO_BIN_EXE_c55-dis");
 const OBJCOPY: &str = env!("CARGO_BIN_EXE_c55-objcopy");
 const TI: &str = env!("CARGO_BIN_EXE_c55-ti");
 
@@ -489,4 +490,76 @@ fn data_in_small_ranges() {
         let row = |n: &str| map.lines().find(|l| l.starts_with(n)).unwrap().to_string();
         assert!(row(".bss.1").contains("UNINITIALIZED") && row(".far.1").contains("UNINITIALIZED") && !row(".const.1").contains("UNINITIALIZED"));
     }
+}
+
+/// Images without symbols: the code must be found again from the entry point and the vectors.
+#[test]
+fn disassemble_images() {
+    let d = Dir::new("dis");
+    d.file(
+        "a.asm",
+        r#"
+        .global _c_int00, helper, irq
+        .sect "vectors"
+        .align 256
+        .ivec _c_int00, USE_RETA
+        .ivec irq
+        .text
+_c_int00: MOV #0x1234, T0
+        CALL helper
+        XCC T0 == #0
+        B skip
+        MOV #1, T1
+        B _c_int00
+        .word 0x6c6c, 0x0041, 0x0042    ; looks like the start of a CALL
+        .byte 0x6c
+helper: BCC skip, T0 == #0
+        RPTBLOCAL last
+        NOP
+last:   ADD #1, T0
+skip:   RET
+unused: MOV #7, T2
+        RET
+irq:    RETI
+"#,
+    );
+    d.file("a.cmd", "-e _c_int00\nMEMORY { V: o=0x100 l=0x100  P: o=0x10000 l=0x1000 }\nSECTIONS { vectors > V  .text > P }\n");
+    d.run(AS, &["-o", "a.obj", "a.asm"]);
+    d.run(LD, &["-o", "a.out", "a.obj", "a.cmd"]);
+    for f in ["ihex", "srec", "boot-c5510", "boot-c5515", "binary"] {
+        d.run(OBJCOPY, &["-O", f, "a.out", f]);
+    }
+    let body = |s: &str| s.lines().filter(|l| l.starts_with("  ")).map(|l| l.split(" ; ").next().unwrap().to_string()).collect::<Vec<_>>();
+    let want = d.run(DIS, &["--flow", "--vectors", "0x100", "--range", "0x10000:0x11000", "ihex"]);
+    for t in ["entry:  ; vector: 000100  ; jump: ", "MOV #0x1234, T0", "CALL sub_", "XCC T0 == #0", "0x6c, 0x6c, 0x00, 0x41", "sub_0100", "isr_0100", "RETI", "RPTBLOCAL loc_"] {
+        assert!(want.contains(t), "{t}\n{want}");
+    }
+    assert!(!want.contains("MOV #7, T2"), "{want}");
+    assert!(d.run(DIS, &["--vectors", "0x100", "ihex"]).contains("MOV #7, T2"));
+    for f in ["srec", "boot-c5510"] {
+        let s = d.run(DIS, &["--flow", "--vectors", "0x100", "--range", "0x10000:0x11000", f]);
+        assert_eq!(body(&s), body(&want), "{f}");
+    }
+    let boot = d.run(DIS, &["--flow", "--vectors", "0x100", "boot-c5515"]);
+    assert!(boot.contains("boot image (C5515), entry 0x010000") && boot.contains(".ivec entry") && boot.contains(".ivec isr_0100"), "{boot}");
+    let bin = d.run(DIS, &["--flow", "--base", "0x100", "-e", "0x10000", "binary"]);
+    assert!(bin.contains("loc_010000:  ; jump: ") && bin.contains("MOV #0x1234, T0"), "{bin}");
+    // names
+    d.file("names", &d.run(NM, &["a.out"]));
+    let s = d.run(DIS, &["--flow", "--sym", "names", "binary", "--base", "0x100"]);
+    assert!(s.contains("\nhelper:  ; call: ") && s.contains("CALL helper"), "{s}");
+    let s = d.run(DIS, &["a.out"]);
+    assert!(s.contains("\nhelper:  ; call: ") && s.contains(".ivec irq") && s.contains("\nirq:  ; vector: 000108"), "{s}");
+    // a boot image inside a HEX file
+    d.run(TI, &["hex55", "-boot", "-v5505", "-serial8", "-intel", "-o", "boot.hex", "a.out"]);
+    let s = d.run(DIS, &["--flow", "--vectors", "0x100", "boot.hex"]);
+    assert_eq!(body(&s), body(&boot));
+    // object files and errors
+    assert!(d.run(DIS, &["a.obj"]).contains("MOV #0x1234, T0"));
+    assert!(d.fails(DIS, &["--flow", "binary"]).contains("needs a place to start"));
+    assert!(d.fails(DIS, &["-e", "0x500000", "a.out"]).contains("nothing at 0x500000"));
+    assert!(d.fails(DIS, &["-I", "boot-c5515", "binary"]).contains("not a complete"));
+    let t = std::fs::read_to_string(d.0.join("ihex")).unwrap();
+    d.file("bad", &t.replacen("76", "77", 1));
+    assert!(d.fails(DIS, &["-I", "ihex", "bad"]).contains("checksum"));
 }

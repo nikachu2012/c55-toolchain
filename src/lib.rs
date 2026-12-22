@@ -4,6 +4,7 @@ pub mod asm;
 pub mod cc;
 pub mod cli;
 pub mod coff;
+pub mod dis;
 pub mod disasm;
 pub mod expr;
 pub mod hex;

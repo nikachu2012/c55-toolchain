@@ -13,7 +13,8 @@ C ──cc/pp──▶ トークン ──cc/parse──▶ 構文木 ──cc/g
 | `src/isa_table.txt` | 全命令のビットパターンと構文。アセンブラ・逆アセンブラ・シミュレータの共通の情報源 |
 | `src/isa.rs` `src/operand.rs` | 表の読み込み、メモリオペランドの符号化 |
 | `src/asm.rs` `src/expr.rs` | アセンブラ、式 |
-| `src/disasm.rs` | 逆アセンブラ |
+| `src/disasm.rs` | 命令の表示、`c55-objdump -d` |
+| `src/dis.rs` | `c55-dis`: イメージの読み込みと、実行の流れをたどる解析 |
 | `src/coff.rs` `src/ar.rs` | TI COFF2 とアーカイブの読み書き |
 | `src/ld.rs` | コマンドファイル、配置、再配置、マップ |
 | `src/hex.rs` | HEX とブートテーブル |
